@@ -1,16 +1,33 @@
 const $ = (id) => document.getElementById(id)
-const pedido = []
+const pedido = [], barra = document.querySelector('.barra')
 
 /* ---------- Inicio: la hamburguesa que se abre al bajar ---------- */
 const estrella = BURGERS[0], hero = $('inicio'), escena = hero.querySelector('.escena')
 const N = estrella.capas.length, arribaAbajo = [...estrella.capas].reverse()
 const torre = new Torre($('torre'), estrella.capas, { base: 300, entrada: true })
 
-$('rotulos').innerHTML = arribaAbajo.map((id) => `<p><i></i><span>${ING[id].n}</span></p>`).join('')
+const nombrar = (el, deArriba) => { el.innerHTML = deArriba.map((id) => `<p><i></i><span>${ING[id].n}</span></p>`).join('') }
+nombrar($('rotulos'), arribaAbajo)
 $('ficha').innerHTML = arribaAbajo.map((id) => `<div><h3>${ING[id].n}</h3><p>${ING[id].d}</p></div>`).join('')
 $('finalTexto').textContent = `${estrella.n}, ${pesos(estrella.p)}`
 $('finalAgregar').onclick = () => sumar({ id: estrella.id, n: estrella.n, p: estrella.p, sin: [], extras: [], cant: 1 })
-const rotulos = [...$('rotulos').children], fichas = [...$('ficha').children]
+const fichas = [...$('ficha').children]
+
+// Cada nombre con su línea va pegado a su capa. En pantallas anchas se alternan los lados.
+function rotular(el, torre, x, y, medio, ancha) {
+  torre.capas.filter((c) => !c.fuera).forEach((c) => {
+    const k = torre.ids.length - 1 - c.i, izq = ancha && k % 2, p = el.children[k]
+    p.className = izq ? 'izq' : ''
+    p.style.opacity = lim(c.a)
+    p.style.transform = `translate(${x + (izq ? -medio : medio)}px,${y + c.sy}px)`
+  })
+}
+
+// Hamburguesita que marca el avance del recorrido: color y alto de cada capa. Tocar una lleva a ese ingrediente.
+const MINI = { 'pan-arriba': ['#eaa860', 13], cebolla: ['#cf8bbd', 4], tomate: ['#ff7a5c', 6], lechuga: ['#93c44e', 5], queso: ['#ffc44d', 4], carne: ['#a9674a', 10], 'pan-abajo': ['#eaa860', 9] }
+$('mini').innerHTML = arribaAbajo.map((id) => `<button type="button" aria-label="${ING[id].n}" style="--c:${MINI[id][0]};--h:${MINI[id][1]}px"></button>`).join('')
+const minis = [...$('mini').children]
+minis.forEach((el, k) => { el.onclick = () => scrollTo({ top: hero.offsetTop + (PASEO + (k + .5) / N * (CIERRA - PASEO)) * (hero.offsetHeight - H) }) })
 
 // Piezas sueltas a distintas profundidades. y: pantalla en la que aparecen; z: qué tan cerca están de la cámara.
 const PIEZAS = [['p-tomate', 8, .8, .5], ['p-jalapeno', 90, 1, .7], ['p-pepinillo', 84, .28, .35], ['p-jalapeno', 12, 2, .4], ['p-tomate', 96, 2.7, 1.25], ['p-pepinillo', 3, 3.3, 1], ['p-jalapeno', 88, 4, .5], ['p-tomate', 6, 5, .7], ['p-pepinillo', 95, 5.4, .8]]
@@ -41,7 +58,7 @@ function pasoHero(dt, t) {
   torre.aire = paseo ? 1.12 : .74
   torre.foco = paseo ? N - 1 - lim(f, 0, N - 1) : null
   const m = torre.meta
-  if (paseo) { m.S = Sp; m.x = ancha ? W * .2 : 0; m.y = ancha ? 0 : -H * .13 }
+  if (paseo) { m.S = Sp; m.x = ancha ? W * .18 : 0; m.y = ancha ? 0 : -H * .13 }
   else { m.S = mez(Sc, So, suave(lim(o * 1.8))); m.x = ancha ? 0 : -W * .2 * suave(o); m.y = mez(-H * .035, H * .025, o) }
   torre.paso(dt, t)
 
@@ -52,21 +69,16 @@ function pasoHero(dt, t) {
   $('pieInicio').classList.toggle('va', p > .025); $('pieInicio').inert = p > .025
   $('pieFinal').classList.toggle('va', p < FIN); $('pieFinal').inert = p < FIN
 
-  // Nombres con su línea, pegados a cada capa.
   $('rotulos').classList.toggle('va', !nombres)
-  if (nombres || dt === 0) {
-    const medio = (So * .53)
-    torre.capas.filter((c) => !c.fuera).forEach((c) => {
-      const k = N - 1 - c.i, izq = ancha && k % 2
-      rotulos[k].className = izq ? 'izq' : ''
-      rotulos[k].style.transform = `translate(${W / 2 + m.x + (izq ? -medio : medio)}px,${H / 2 + c.sy}px)`
-    })
-  }
+  if (nombres) rotular($('rotulos'), torre, W / 2 + m.x, H / 2, So * .53, ancha)
+  barra.classList.toggle('portada', p < ABRE * .6)
 
   // Texto y color de la escena según el ingrediente.
   const cual = paseo ? lim(Math.round(f), 0, N - 1) : -1
   if (cual !== paseoAntes) {
     fichas.forEach((el, i) => el.classList.toggle('on', i === cual))
+    minis.forEach((el, i) => el.setAttribute('aria-current', i === cual))
+    $('mini').classList.toggle('va', cual < 0); $('mini').inert = cual < 0
     escena.style.backgroundColor = cual < 0 ? '' : ING[arribaAbajo[cual]].fondo
     paseoAntes = cual
   }
@@ -80,9 +92,9 @@ function pasoHero(dt, t) {
 
 /* ---------- Menú: cada hamburguesa se arma con sus propias capas ---------- */
 $('lista').innerHTML = BURGERS.map((b, i) => `<li>
-  <button class="plato" type="button" data-i="${i}" aria-label="Abrir ${b.n} y ver qué lleva"><span></span></button>
+  <button class="plato" type="button" data-i="${i}" tabindex="-1" aria-hidden="true"><span></span></button>
   <div class="datos"><h3>${b.n}</h3><p>${b.d} ${unicos([...b.capas].reverse()).filter((c) => !ING[c].fijo).map((c, k) => k ? minus(ING[c].n) : ING[c].n).join(', ')}.</p>
-  <div class="compra"><b>${pesos(b.p)}</b><button class="liga" type="button" data-i="${i}">Ábrela</button><button class="boton chico" type="button" data-suma="${i}" aria-label="Agregar ${b.n}">Agregar</button></div></div></li>`).join('')
+  <div class="compra"><b>${pesos(b.p)}</b><button class="liga" type="button" data-i="${i}" aria-label="Ábrela: ${b.n}, ver qué lleva">Ábrela</button><button class="boton chico" type="button" data-suma="${i}" aria-label="Agregar ${b.n}">Agregar</button></div></div></li>`).join('')
 $('otros').innerHTML = OTROS.map((o, i) => `<li${o.img ? `><img src="img/${o.img}.webp" alt="" loading="lazy">` : ' class="sinfoto">'}<div><h3>${o.n}</h3><p>${o.d}</p></div><b>${pesos(o.p)}</b><button class="boton chico" type="button" data-otro="${i}" aria-label="Agregar ${o.n}">Agregar</button></li>`).join('')
 
 const platos = [...document.querySelectorAll('.plato')].map((el, i) => {
@@ -90,8 +102,10 @@ const platos = [...document.querySelectorAll('.plato')].map((el, i) => {
   s.t.capas.forEach((c) => { c.a = 1; c.y = acomodo(BURGERS[i].capas, .8).cerrada.y[c.i]; c.ap = ING[c.id].c })
   el.onpointerenter = (e) => { s.encima = e.pointerType === 'mouse' }
   el.onpointerleave = () => { s.encima = false }
-  el.onfocus = () => { s.encima = el.matches(':focus-visible') }
-  el.onblur = () => { s.encima = false }
+  // Con teclado, la hamburguesa se entreabre al llegar a su botón.
+  const li = el.parentElement
+  li.addEventListener('focusin', (e) => { s.encima = e.target.matches(':focus-visible') })
+  li.addEventListener('focusout', () => { s.encima = false })
   return s
 })
 const mirar = new IntersectionObserver((es) => es.forEach((e) => { platos.find((s) => s.el === e.target).visible = e.isIntersecting }), { rootMargin: '80px' })
@@ -99,7 +113,7 @@ platos.forEach((s) => mirar.observe(s.el))
 const tactil = matchMedia('(hover: none)')
 
 function pasoPlato(s, dt, t) {
-  const w = s.el.clientWidth, h = s.el.firstElementChild.clientHeight, S = Math.min(w * .74, h * .6)
+  const { clientWidth: w, clientHeight: h } = s.el.firstElementChild, S = Math.min(w * .74, h * .72)
   let asoma = s.encima
   // En el celular no hay cursor: se entreabre la que va pasando por el centro.
   if (tactil.matches && !QUIETO.matches) { const r = s.el.getBoundingClientRect(); asoma = Math.abs(r.top + r.height / 2 - innerHeight * .45) < r.height * .42 }
@@ -124,10 +138,11 @@ function abrirVista(i) {
   $('vNombre').textContent = b.n; $('vDesc').textContent = b.d
   vista.querySelector('.panel').scrollTop = 0
   girar(0)
+  nombrar($('vNombres'), [...vt.ids].reverse())
   pintarVista()
   setTimeout(() => { if (v?.b === b && !v.tocada) girar(1) }, QUIETO.matches ? 0 : 1350)
 }
-const girar = (o) => { v.abre = o; $('abrir').textContent = o > .5 ? 'Cerrarla' : 'Abrirla'; if (o < .5) elegir(null) }
+const girar = (o) => { v.abre = o; $('abrir').textContent = o > .5 ? 'Ciérrala' : 'Ábrela'; if (o < .5) elegir(null) }
 
 function elegir(id) {
   if (id && v.abre < .5) girar(1)
@@ -151,6 +166,7 @@ function cambiar(lista, id) {
   k < 0 ? v[lista].push(id) : v[lista].splice(k, 1)
   if (vt.elegida) elegir(null)
   vt.poner(conExtras(v.b.capas, v.sin, v.extras))
+  nombrar($('vNombres'), [...vt.ids].reverse())
   if (v.abre < .5) girar(1)
   v.tocada = true
   pintarVista()
@@ -189,13 +205,18 @@ function pasoVista(dt, t) {
   const { cerrada, abierta } = acomodo(vt.ids, .6)
   const Sc = Math.min(w * .72, libre / cerrada.alto * .8, 430), So = Math.min(w * .66, libre / abierta.alto, 430)
   vt.tamano(Math.round(Math.max(Sc, So)))
+  // En el celular se hace a un lado para que quepan los nombres.
+  const ancha = w >= 700
+  vt.meta.x = ancha ? 0 : -w * .2 * suave(v.abre)
   vt.aire = .6; vt.abre = v.abre; vt.meta.S = mez(Sc, So, v.abre); vt.meta.y = -24
   vt.paso(dt, t)
+  $('vNombres').classList.toggle('va', v.abre < .6)
+  rotular($('vNombres'), vt, w / 2 + vt.cam.x, h / 2, So * .53, ancha)
 }
 vista.addEventListener('close', () => { v = vt = null })
 
 /* ---------- Pedido ---------- */
-function sumar(x) { agregar(pedido, x); pintarPedido(); $('resumen').animate?.([{ scale: 1 }, { scale: 1.05 }, { scale: 1 }], { duration: QUIETO.matches ? 0 : 260, easing: 'ease-out' }) }
+function sumar(x) { agregar(pedido, x); pintarPedido(); $('avisa').textContent = `${x.n} en tu pedido. Total: ${pesos(total(pedido))}`; $('resumen').animate?.([{ scale: 1 }, { scale: 1.05 }, { scale: 1 }], { duration: QUIETO.matches ? 0 : 260, easing: 'ease-out' }) }
 function pintarPedido() {
   const n = pedido.reduce((s, x) => s + x.cant, 0)
   $('resumen').hidden = !n
@@ -227,7 +248,6 @@ document.addEventListener('click', (e) => {
 /* ---------- Un solo reloj para todo ---------- */
 medir()
 addEventListener('resize', medir)
-const barra = document.querySelector('.barra')
 let antes = performance.now()
 function cuadro(ahora) {
   // Pasos cortos: con cuadros lentos el resorte no se dispara.

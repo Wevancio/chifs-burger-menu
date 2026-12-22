@@ -3,6 +3,7 @@
 :root {
   --rojo: #8e0f14; --oscuro: #420508; --kraft: #dfb988; --crema: #fbe6c4; --tinta: #2b0c08; --queso: #f7ac1b;
   --cartel: Holtwood, Rockwell, serif; --texto: Sofia, 'Arial Narrow', sans-serif;
+  --sale: cubic-bezier(.23, 1, .32, 1); --cajon: cubic-bezier(.32, .72, 0, 1);
   --grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .06 0 0 0 0 .02 0 0 0 .55 -.12'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
   --greca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='34'%3E%3Cpath fill='%23420508' d='M0 0h22v34H0z'/%3E%3Cpath fill='%23dfb988' d='M2 5h18l-9 11zM2 29h18l-9-11zM0 10l5 7-5 7zM22 10l-5 7 5 7z'/%3E%3C/svg%3E");
 }
@@ -13,13 +14,16 @@ body:has(dialog[open]) { overflow: hidden }
 img { display: block }
 ul { list-style: none; padding: 0 }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 [hidden] { display: none !important }
 h1, h2, h3 { font-family: var(--cartel); font-weight: 400; line-height: 1.08; text-wrap: balance }
 :focus-visible { outline: 3px solid var(--queso); outline-offset: 3px }
 .papel :focus-visible, .pedido :focus-visible { outline-color: var(--rojo) }
 
-.boton { display: inline-grid; place-items: center; min-height: 52px; padding: 0 26px; border-radius: 6px; background: var(--queso); color: var(--tinta); font-weight: 800; font-size: 1.125rem; text-decoration: none; text-align: center; transition: background-color .15s, scale .15s }
-.boton:active { scale: .97 }
+.boton { display: inline-grid; place-items: center; min-height: 52px; padding: 0 26px; border-radius: 6px; background: var(--queso); color: var(--tinta); font-weight: 800; font-size: 1.125rem; text-decoration: none; text-align: center; transition: background-color .15s, scale .15s var(--sale) }
+.liga, .resumen, .cuenta button, .etiqueta button, .cerrar { transition: scale .15s var(--sale) }
+:is(.boton, .liga, .resumen, .fichas button, .etiqueta button):active { scale: .97 }
+:is(.cuenta button, .cerrar):active { scale: .88 }
 .boton.claro { background: var(--crema) }
 .boton.chico { min-height: 44px; padding: 0 18px; font-size: 1rem }
 @media (hover: hover) { .boton:hover { background: #ffc044 } .boton.claro:hover { background: #fff } }
@@ -27,11 +31,15 @@ h1, h2, h3 { font-family: var(--cartel); font-weight: 400; line-height: 1.08; te
 /* Barra */
 .barra { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px clamp(16px, 4vw, 48px); color: var(--crema); pointer-events: none }
 .barra a { pointer-events: auto; color: inherit; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center }
-.marca { font-family: var(--cartel); font-size: 1.05rem }
+.marca { font-family: var(--cartel); font-size: 1.05rem; white-space: nowrap; transition: opacity .25s, visibility .25s }
+.portada .marca { opacity: 0; visibility: hidden }
+.corto { display: none }
 .barra nav { display: flex; gap: 28px; font-weight: 700 }
 .barra a:hover { text-decoration: underline; text-underline-offset: 5px }
+.barra::before { content: ''; position: absolute; inset: 0 0 -24px; z-index: -1; background: linear-gradient(rgb(20 0 0 / .5), transparent) }
+.portada::before, .papelito::before { display: none }
 .barra.papelito { background: var(--oscuro) }
-@media (max-width: 699px) { .barra nav a:last-child { display: none } }
+@media (max-width: 699px) { .barra { gap: 10px } .barra nav { gap: 14px; font-size: 1rem; white-space: nowrap } .marca { font-size: .88rem } .largo { display: none } .corto { display: inline } }
 
 /* Inicio */
 .hero { height: 760svh }
@@ -50,15 +58,28 @@ button.capa { pointer-events: auto; touch-action: none }
 .piezas img { position: absolute; top: 0; will-change: transform }
 
 .rotulos p { position: absolute; left: 0; top: 0; width: 0; height: 0; font-weight: 800; font-size: clamp(1.02rem, 1.5vw, 1.4rem); line-height: 1.1 }
-.rotulos p > * { position: absolute; top: 0; translate: 0 -50%; transition: opacity .3s, scale .35s cubic-bezier(.2, .8, .2, 1) }
+.rotulos { pointer-events: none }
+.rotulos p > * { position: absolute; top: 0; translate: 0 -50%; transition: opacity .3s, scale .35s var(--sale) }
 .rotulos i { left: 0; width: clamp(18px, 7vw, 110px); height: 2px; background: currentColor; transform-origin: 0 50% }
 .rotulos span { left: calc(clamp(18px, 7vw, 110px) + 10px); width: max-content; max-width: 30vw }
 .rotulos .izq i { left: auto; right: 0; transform-origin: 100% 50% }
 .rotulos .izq span { left: auto; right: calc(clamp(18px, 7vw, 110px) + 10px); text-align: right }
 .rotulos.va i { scale: 0 1 }
 .rotulos.va span { opacity: 0 }
+.vista .rotulos { position: absolute; inset: 0; z-index: 20 }
+.vista .rotulos span { max-width: 46vw }
 
-.ficha div { position: absolute; left: clamp(20px, 7vw, 120px); right: 20px; bottom: 8svh; opacity: 0; translate: 0 14px; transition: opacity .25s, translate .4s cubic-bezier(.2, .8, .2, 1) }
+.mini { position: absolute; right: 8px; bottom: 7svh; display: grid; transition: opacity .3s, translate .4s var(--sale) }
+.mini.va { opacity: 0; translate: 16px 0 }
+.mini button { width: 48px; height: 28px; display: grid; place-items: center }
+.mini button::before { content: ''; width: 28px; height: calc(var(--h) * var(--z, 1.2)); border-radius: 3px; background: var(--c); opacity: .65; transition: opacity .2s, scale .3s var(--sale) }
+.mini button:first-child::before { border-radius: 12px 12px 3px 3px }
+.mini button:last-child::before { border-radius: 3px 3px 7px 7px }
+.mini [aria-current=true]::before { opacity: 1; scale: 1.45 1.2 }
+@media (hover: hover) { .mini button:hover::before { opacity: 1 } }
+@media (min-width: 900px) { .mini { right: clamp(8px, 2.6vw, 40px); bottom: auto; top: 50%; margin-top: -140px } .mini button { --z: 1.9; width: 64px; height: 40px } .mini button::before { width: 42px } }
+
+.ficha div { position: absolute; left: clamp(20px, 7vw, 120px); right: 64px; bottom: 8svh; opacity: 0; translate: 0 14px; transition: opacity .25s, translate .4s var(--sale) }
 .ficha .on { opacity: 1; translate: 0 0 }
 .ficha h3 { font-size: clamp(2.1rem, 10.5vw, 3rem); margin-bottom: 10px }
 .ficha p { font-size: 1.25rem; line-height: 1.35; max-width: 26ch }
@@ -80,7 +101,7 @@ button.capa { pointer-events: auto; touch-action: none }
 .titulo h2 { font-size: clamp(1.75rem, 7.6vw, 4rem); color: var(--rojo) }
 .titulo p { font-size: 1.2rem; max-width: 64ch; margin-top: 8px }
 .repisa { display: grid; gap: 34px }
-.plato { position: relative; display: block; width: 100%; height: 350px; background: var(--greca) 50% 100% / 22px 34px repeat-x; border-bottom: 1px solid var(--oscuro) }
+.plato { position: relative; display: block; width: 100%; height: 350px; background: var(--greca) 0 100% / 22px 34px round no-repeat; border-bottom: 1px solid var(--oscuro) }
 .plato .torre { bottom: 30px; top: 0; inset-inline: 0; height: auto }
 .plato .capa img { filter: drop-shadow(0 5px 4px rgb(40 8 0 / .45)) }
 .datos { padding: 18px clamp(20px, 4vw, 48px) 0 }
@@ -92,7 +113,19 @@ button.capa { pointer-events: auto; touch-action: none }
 .papel .boton, .pedido .boton { background: var(--rojo); color: var(--crema) }
 @media (hover: hover) { .papel .boton:hover, .pedido .boton:hover { background: #ac161c } }
 @media (min-width: 640px) { .repisa { grid-template-columns: 1fr 1fr; column-gap: 0 } }
-@media (min-width: 1280px) { .repisa { grid-template-columns: repeat(5, 1fr) } .plato { height: 400px } .datos { display: flex; flex-direction: column; height: calc(100% - 400px); padding-inline: 18px } .compra { gap: 10px } .compra { margin-top: auto } .repisa li:first-child .datos { padding-left: clamp(20px, 4vw, 48px) } }
+@media (min-width: 1280px) {
+  /* La repisa llega a las orillas; el contenido respeta el margen de la página. */
+  .repisa { --orilla: 32px; grid-template-columns: repeat(5, 1fr); row-gap: 48px; padding-inline: var(--orilla) }
+  .repisa li { display: flex; flex-direction: column }
+  .plato { flex: none }
+  .repisa li:nth-child(5n + 1) .plato { width: calc(100% + var(--orilla)); margin-left: calc(-1 * var(--orilla)) }
+  .repisa li:nth-child(5n + 1) .torre { left: var(--orilla) }
+  .repisa li:nth-child(5n) .plato { width: calc(100% + var(--orilla)) }
+  .repisa li:nth-child(5n) .torre { right: var(--orilla) }
+  .datos { flex: 1; display: flex; flex-direction: column; padding-inline: 16px }
+  .compra { margin-top: auto; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px }
+  .compra b { width: 100% }
+}
 .otros { padding: 0 clamp(20px, 4vw, 48px); display: grid; gap: 6px 64px }
 .otros li { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 4px 16px; padding: 12px 0; border-bottom: 2px solid rgb(66 5 8 / .25) }
 .otros img { width: 84px; height: 92px; object-fit: contain; filter: drop-shadow(0 4px 4px rgb(40 8 0 / .35)); grid-row: 1 / 3 }
@@ -106,14 +139,24 @@ button.capa { pointer-events: auto; touch-action: none }
 footer { background: var(--oscuro); color: var(--crema); padding: 40px clamp(20px, 4vw, 48px) 110px; display: grid; gap: 28px }
 footer h2 { font-size: 1.4rem; margin-bottom: 8px }
 footer > p { max-width: 60ch }
+footer a { display: flex; align-items: center; min-height: 44px; width: fit-content; color: inherit; text-decoration-color: rgb(251 230 196 / .5); text-underline-offset: 4px }
+footer a + a { margin-top: 8px }
+footer a:hover { text-decoration-color: currentColor }
+footer :focus-visible { outline-color: var(--queso) !important }
+@media (min-width: 900px) { footer { grid-template-columns: 1fr 1fr; column-gap: 64px } }
 
-.resumen { position: fixed; z-index: 30; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; width: min(440px, 100% - 28px); min-height: 58px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; border-radius: 8px; background: var(--queso); color: var(--tinta); font-size: 1.15rem; font-weight: 800; box-shadow: 0 8px 26px rgb(30 0 0 / .45) }
+.resumen { position: fixed; z-index: 30; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; width: min(440px, 100% - 28px); min-height: 58px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; border-radius: 8px; background: var(--queso); color: var(--tinta); font-size: 1.15rem; font-weight: 800; box-shadow: 0 8px 26px rgb(30 0 0 / .45); transition: translate .35s var(--sale), scale .15s var(--sale) }
+@starting-style { .resumen { translate: -50% 200% } }
 
 /* Vista de una hamburguesa */
 dialog { border: 0; padding: 0; color: inherit; max-width: none; max-height: none }
+/* Salen más rápido de lo que entran. */
+dialog, dialog::backdrop { opacity: 0; transition: opacity .16s, translate .2s var(--sale), scale .2s var(--sale), overlay .2s allow-discrete, display .2s allow-discrete }
+dialog[open], dialog[open]::backdrop { opacity: 1; transition-duration: .25s, .36s, .25s, .36s, .36s; transition-timing-function: ease, var(--cajon), var(--sale) }
+@starting-style { dialog[open], dialog[open]::backdrop { opacity: 0 } }
 dialog::backdrop { background: rgb(30 2 2 / .72) }
-.vista { width: 100%; height: 100dvh; background: var(--rojo); color: var(--crema); overflow: hidden }
-.vista[open] { display: grid; grid-template-rows: 54dvh 1fr }
+.vista { grid-template-rows: 54dvh 1fr; width: 100%; height: 100dvh; background: var(--rojo); color: var(--crema); overflow: hidden }
+.vista[open] { display: grid }
 .tablero { position: relative; overflow: hidden; touch-action: none; cursor: grab }
 .tablero > .boton { position: absolute; bottom: 12px; left: 50%; translate: -50% 0; z-index: 30 }
 .etiqueta { position: absolute; z-index: 30; left: 50%; bottom: 10px; translate: -50% 0; display: flex; align-items: center; gap: 12px; padding: 4px 6px 4px 16px; min-height: 48px; background: var(--crema); color: var(--tinta); border-radius: 6px; font-weight: 800; font-size: 1.1rem; white-space: nowrap; box-shadow: 0 6px 18px rgb(20 0 0 / .4) }
@@ -127,7 +170,7 @@ dialog::backdrop { background: rgb(30 2 2 / .72) }
 fieldset { border: 0; padding: 0 }
 legend { font-weight: 800; font-size: 1.1rem; margin-bottom: 8px }
 .fichas { display: flex; flex-wrap: wrap; gap: 8px }
-.fichas button { min-height: 44px; padding: 0 14px; border-radius: 6px; font-weight: 700; box-shadow: inset 0 0 0 2px rgb(251 230 196 / .4); transition: background-color .15s, color .15s }
+.fichas button { min-height: 44px; padding: 0 14px; border-radius: 6px; font-weight: 700; box-shadow: inset 0 0 0 2px rgb(251 230 196 / .4); transition: background-color .15s, color .15s, scale .15s var(--sale) }
 .fichas [aria-pressed=true] { background: var(--crema); color: var(--tinta); box-shadow: none }
 #vLleva [aria-pressed=false] { text-decoration: line-through; opacity: .75 }
 .accion { position: sticky; bottom: 0; margin: auto -20px 0; padding: 12px 20px max(14px, env(safe-area-inset-bottom)); background: var(--oscuro); display: flex; gap: 14px }
@@ -136,14 +179,15 @@ legend { font-weight: 800; font-size: 1.1rem; margin-bottom: 8px }
 .cuenta button { width: 44px; height: 48px; font-size: 1.5rem }
 .cuenta output, .cuenta span { min-width: 22px; text-align: center }
 @media (min-width: 900px) {
-  .vista[open] { grid-template: 1fr / 1fr 440px }
+  .vista { grid-template: 1fr / 1fr 440px }
   .panel { padding: 72px 36px 0; gap: 24px }
   .panel h2 { font-size: 2.4rem; padding: 0 }
   .accion { margin-inline: -36px; padding: 16px 36px 28px }
 }
 
 .pedido { margin: auto auto 0; width: min(520px, 100%); max-height: 88dvh; background: var(--kraft); color: var(--tinta); padding: 26px 20px max(20px, env(safe-area-inset-bottom)); border-radius: 12px 12px 0 0; overflow-y: auto }
-@media (min-width: 700px) { .pedido { margin: auto; border-radius: 12px; padding: 30px } }
+@media (max-width: 699px) { .pedido { translate: 0 100% } .pedido[open] { translate: 0 0 } @starting-style { .pedido[open] { translate: 0 100% } } }
+@media (min-width: 700px) { .pedido { margin: auto; border-radius: 12px; padding: 30px; scale: .96 } .pedido[open] { scale: 1 } @starting-style { .pedido[open] { scale: .96 } } }
 .pedido h2 { color: var(--rojo); font-size: 1.7rem; margin-bottom: 10px }
 .pedido li { display: grid; grid-template-columns: 1fr auto 64px; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 2px solid rgb(66 5 8 / .25) }
 .pedido h3 { font-size: 1rem }
@@ -152,4 +196,4 @@ legend { font-weight: 800; font-size: 1.1rem; margin-bottom: 8px }
 .pedido .boton { width: 100% }
 .nota { margin-top: 12px }
 
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } * { transition-duration: .01s !important } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } * { transition-duration: .01s !important } .pedido, .resumen { translate: 0 0; scale: 1 } .resumen { translate: -50% 0 } }

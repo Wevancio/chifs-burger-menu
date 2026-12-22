@@ -9,7 +9,7 @@ const ING = {
   tomate: { n: 'Tomate', d: 'Rebanada gruesa, cortada el mismo día.', w: .95, r: .284, t: .4, b: .6, c: .8, fondo: '#b01a10' },
   lechuga: { n: 'Lechuga', d: 'Hoja verde rizada, bien fría.', w: 1.1, r: .514, t: .42, b: .52, c: .62, fondo: '#2f4d16' },
   tocino: { n: 'Tocino', d: 'Dorado en la plancha hasta quedar crujiente.', w: 1.06, r: .462, t: .44, b: .56, c: .6, fondo: '#701a14' },
-  queso: { n: 'Queso americano', d: 'Se pone sobre la carne caliente y se funde solo.', w: 1.03, r: .484, t: .33, b: .4, c: .85, fondo: '#a35c00' },
+  queso: { n: 'Queso americano', d: 'Se pone sobre la carne caliente y se funde solo.', w: 1.03, r: .484, t: .33, b: .4, c: .85, fondo: '#965400' },
   'queso-cheddar': { n: 'Queso cheddar', d: 'Se funde sobre la carne caliente.', img: 'queso', w: 1.03, r: .484, t: .33, b: .4, c: .85, fondo: '#a35c00' },
   'queso-suizo': { n: 'Queso suizo', d: 'Suave, se derrite hasta escurrir por la orilla.', img: 'queso-blanco', w: 1.03, r: .481, t: .33, b: .4, c: .85, fondo: '#7c4a1c' },
   'queso-chiltepin': { n: 'Queso con chiltepín', d: 'Derretido y con el picor de la sierra.', img: 'queso-blanco', w: 1.03, r: .481, t: .33, b: .4, c: .85, fondo: '#7c2a14' },

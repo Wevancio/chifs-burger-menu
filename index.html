@@ -7,16 +7,24 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#8e0f14">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Propuesta de menú digital para Chifs Burger">
+<meta property="og:description" content="Baja y ábrela: cada hamburguesa se abre capa por capa. Es una propuesta, no el sitio oficial.">
+<meta property="og:url" content="https://wevancio.github.io/chifs-burger-menu/">
+<meta property="og:image" content="https://wevancio.github.io/chifs-burger-menu/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/pan-arriba.webp">
 <link rel="preload" href="fonts/holtwood.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<header class="barra">
+<header class="barra portada">
   <a class="marca" href="#inicio">Chifs Burger</a>
   <nav aria-label="Menú">
     <a href="#hamburguesas">Hamburguesas</a>
-    <a href="#acompanar">Para acompañar</a>
+    <a href="#acompanar"><span class="largo">Para acompañar</span><span class="corto">Papas y más</span></a>
   </nav>
 </header>
 
@@ -28,8 +36,9 @@
       <div id="torre" aria-hidden="true"></div>
       <div class="rotulos" id="rotulos" aria-hidden="true"></div>
       <div class="ficha" id="ficha"></div>
+      <nav class="mini va" id="mini" aria-label="Ingredientes de la Clásica" inert></nav>
       <div class="pie" id="pieInicio">
-        <p>Anatomía de un antojo: baja y ábrela.</p>
+        <p>Anatomía de un antojo: baja y ábrela</p>
         <a class="boton claro" href="#hamburguesas">Ver el menú</a>
       </div>
       <div class="pie" id="pieFinal" inert>
@@ -49,17 +58,20 @@
       <ul class="otros" id="otros"></ul>
     </section>
     <footer>
-      <div><h2>Dónde estamos</h2><p>Cjon. Hermosillo 454-B, a un costado del OXXO, Nogales, Sonora</p><p>Squadra Pádel Club, Blvd. de los Cedros 2, Nogales, Sonora</p></div>
+      <div><h2>Dónde estamos</h2>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Cjon.+Hermosillo+454-B,+Nogales,+Sonora" target="_blank" rel="noopener">Cjon. Hermosillo 454-B, a un costado del OXXO, Nogales, Sonora</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Squadra+Padel+Club,+Blvd.+de+los+Cedros+2,+Nogales,+Sonora" target="_blank" rel="noopener">Squadra Pádel Club, Blvd. de los Cedros 2, Nogales, Sonora</a></div>
       <p>Propuesta de menú digital para Chifs Burger. No es su sitio oficial: los platillos y precios son los de su menú en Rappi de diciembre de 2026; los extras y las fotos son de muestra.</p>
     </footer>
   </div>
 </main>
 
-<button class="resumen" id="resumen" type="button" hidden><span id="resumenTexto" aria-live="polite"></span><b id="resumenTotal"></b></button>
+<p class="oculto" role="status" id="avisa"></p>
+<button class="resumen" id="resumen" type="button" hidden><span id="resumenTexto"></span><b id="resumenTotal"></b></button>
 
 <dialog class="vista" id="vista" aria-labelledby="vNombre">
-  <div class="tablero" id="tablero"><div id="vTorre"></div><p class="etiqueta" id="etiqueta" hidden><span id="etiquetaN"></span><button type="button" id="etiquetaQ">Quitar</button></p>
-    <button class="boton claro chico" type="button" id="abrir">Abrirla</button></div>
+  <div class="tablero" id="tablero"><div id="vTorre"></div><div class="rotulos va" id="vNombres" aria-hidden="true"></div><p class="etiqueta" id="etiqueta" hidden><span id="etiquetaN"></span><button type="button" id="etiquetaQ">Quitar</button></p>
+    <button class="boton claro chico" type="button" id="abrir">Ábrela</button></div>
   <div class="panel">
     <button class="cerrar" type="button" data-cerrar aria-label="Volver al menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <h2 id="vNombre"></h2><p id="vDesc"></p>
