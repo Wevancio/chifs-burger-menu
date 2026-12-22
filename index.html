@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Propuesta de menú digital para Chifs Burger</title>
-<meta name="claude:search" content="Propuesta de menú digital para una hamburguesería, no es su sitio oficial. Al bajar, una hamburguesa se abre capa por capa y muestra cada ingrediente. Se puede abrir cada hamburguesa del menú, quitar o agregar ingredientes y armar un pedido de prueba para WhatsApp. La portada es una hamburguesa con penacho y lentes oscuros, y cada hamburguesa tiene una greca tejida con sus ingredientes. Vino, crema y negro.">
+<meta name="claude:search" content="Propuesta de menú digital para una hamburguesería, no es su sitio oficial. Al bajar, una hamburguesa se abre capa por capa y muestra cada ingrediente. Se puede abrir cada hamburguesa del menú, quitar o agregar ingredientes y armar un pedido de prueba para WhatsApp. La portada es una hamburguesa con penacho y lentes oscuros, y cada una lleva una pluma por ingrediente. Vino, crema y negro.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#7d1013">
@@ -78,7 +78,7 @@
   <div class="panel">
     <button class="cerrar" type="button" data-cerrar aria-label="Volver al menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <h2 id="vNombre"></h2><p id="vDesc"></p>
-    <figure class="receta"><div class="greca" id="vGreca"></div><figcaption>Su greca es su receta: una fila por capa.</figcaption></figure>
+    <figure class="receta"><svg class="penacho fijo" id="vPenacho" viewBox="-800 -850 1600 820" aria-hidden="true"></svg><figcaption>Su penacho es su receta: una pluma por capa.</figcaption></figure>
     <fieldset><legend>Lleva</legend><div class="fichas" id="vLleva"></div></fieldset>
     <fieldset><legend>Ponle más (precios de muestra)</legend><div class="fichas" id="vExtras"></div></fieldset>
     <div class="accion"><div class="cuenta"><button type="button" id="menos" aria-label="Una menos">−</button><output id="cant">1</output><button type="button" id="mas" aria-label="Una más">+</button></div>
@@ -88,7 +88,7 @@
 
 <dialog class="pedido" id="pedido" aria-labelledby="t3">
   <button class="cerrar" type="button" data-cerrar aria-label="Cerrar pedido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-  <svg class="penacho" id="corona" viewBox="-800 -850 1600 660" aria-hidden="true"></svg>
+  <svg class="penacho fijo" id="corona" viewBox="-800 -850 1600 820" aria-hidden="true"></svg>
   <h2 id="t3">Tu pedido, jefe</h2>
   <ul id="lineas"></ul>
   <p class="suma"><span>Total</span><b id="suma"></b></p>

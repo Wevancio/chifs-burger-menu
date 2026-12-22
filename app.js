@@ -113,7 +113,7 @@ function pasoHero(dt, t) {
 const mas = (dato, i, x) => `<button class="mas" type="button" data-${dato}="${i}" data-id="${x.id}" data-nombre="${x.n}" aria-label="Agregar ${x.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`
 const lleva = (b) => unicos([...b.capas].reverse()).filter((c) => !ING[c].fijo).map((c, k) => k ? minus(ING[c].n) : ING[c].n).join(', ')
 $('lista').innerHTML = BURGERS.map((b, i) => `<li class="tarjeta${GRANDES.includes(b.id) ? ' grande' : ''}${b.id === GRANDES[1] ? ' derecha' : ''}" style="--c:${b.color};--t:${tinta(b.color)}">
-  <div class="plato"><i class="greca" style="background-image:${greca(b.capas)}"></i>${b.id === 'chief' ? `<svg class="penacho" aria-hidden="true">${penacho([...b.capas, ...b.capas.slice(1, 3)].map((c) => HILO[c][1]))}</svg>` : ''}<span></span></div>
+  <div class="plato"><svg class="penacho" aria-hidden="true">${suPenacho(b.capas)}</svg><span></span></div>
   <div class="datos"><h3><button type="button" data-i="${i}">${b.n}</button></h3><p>${b.d}</p><p class="lleva">${lleva(b)}.</p><b>${pesos(b.p)}</b>${mas('suma', i, b)}</div></li>`).join('')
 const conFoto = (o, i) => `<li class="tarjeta"><div class="plato"><img src="img/${o.img}.webp" alt="" loading="lazy"></div><div class="datos"><h3>${o.n}</h3><p>${o.d}</p><b>${pesos(o.p)}</b>${mas('otro', i, o)}</div></li>`
 const sinFoto = (o, i) => `<li><div><h3>${o.n}</h3><p>${o.d}</p></div><b>${pesos(o.p)}</b>${mas('otro', i, o)}</li>`
@@ -121,7 +121,7 @@ $('conFoto').innerHTML = OTROS.map((o, i) => o.img ? conFoto(o, i) : '').join(''
 $('sinFoto').innerHTML = OTROS.map((o, i) => o.img ? '' : sinFoto(o, i)).join('')
 
 const platos = [...document.querySelectorAll('#lista .plato')].map((el, i) => {
-  const s = { el, t: new Torre(el.querySelector('span'), BURGERS[i].capas, { base: 200 }), visible: false, encima: false }, li = el.parentElement
+  const s = { el, t: new Torre(el.querySelector('span'), BURGERS[i].capas, { base: 200 }), plumas: el.querySelector('.penacho'), visible: false, encima: false }, li = el.parentElement
   s.t.asentar(.62)
   li.onpointerenter = (e) => { s.encima = e.pointerType === 'mouse' }
   li.onpointerleave = () => { s.encima = false }
@@ -135,7 +135,7 @@ platos.forEach((s) => mirar.observe(s.el))
 const tactil = matchMedia('(hover: none)')
 
 function pasoPlato(s, dt, t) {
-  const jefa = s.el.querySelector('.penacho'), { clientWidth: w, clientHeight: h } = s.el, S = jefa ? Math.min(w * .62, h * .6) : Math.min(w * .74, h * .72)
+  const { clientWidth: w, clientHeight: h } = s.el, S = Math.min(w * .7, (h - 20) / 1.45)
   let asoma = s.encima
   // En el celular no hay cursor: se entreabre la que va pasando por el centro.
   if (tactil.matches && !QUIETO.matches) { const r = s.el.getBoundingClientRect(); asoma = Math.abs(r.top + r.height / 2 - innerHeight * .45) < r.height * .42 }
@@ -145,7 +145,9 @@ function pasoPlato(s, dt, t) {
   s.t.meta.S = S
   s.t.meta.y = h * .5 - 14 - (g.w * g.r * g.c * S) / 2 + mez(cerrada.y[0], abierta.y[0], s.t.apertura(0)) * S
   s.t.paso(dt, t)
-  if (jefa) jefa.style.transform = `translate(${w / 2}px,${h / 2 + (s.t.capas.at(-1).sy || 0) + cerrada.y.at(-1) * S}px) scale(${S / 1000})`
+  // El penacho va pegado a la tapa y se enciende cuando la hamburguesa se entreabre.
+  s.plumas.classList.toggle('viva', asoma)
+  s.plumas.style.transform = `translate(${w / 2}px,${h / 2 + (s.t.capas.at(-1).sy || 0) + cerrada.y.at(-1) * S}px) scale(${S / 1000})`
 }
 
 /* ---------- Vista de una hamburguesa: abrirla, quitarle y ponerle ---------- */
@@ -205,7 +207,7 @@ function pintarVista() {
   $('vLleva').innerHTML = unicos([...b.capas].reverse()).filter((c) => !ING[c].fijo).map((c) => ficha(c, !sin.includes(c))).join('')
   $('vExtras').innerHTML = Object.keys(EXTRAS).map((c) => ficha(c, extras.includes(c), 1)).join('')
   if (foco && donde) $(donde).querySelector(`[data-ing="${foco}"]`)?.focus()
-  $('vGreca').style.backgroundImage = greca(conExtras(b.capas, sin, extras))
+  $('vPenacho').innerHTML = suPenacho(conExtras(b.capas, sin, extras))
   $('cant').textContent = v.cant
   $('vAgregar').textContent = `Agregar ${pesos((b.p + extras.reduce((s, e) => s + EXTRAS[e], 0)) * v.cant)}`
 }
@@ -265,7 +267,7 @@ vista.addEventListener('close', () => { v = vt = null })
 
 /* ---------- Pedido ---------- */
 function sumar(x) { agregar(pedido, x); pintarPedido(); $('avisa').textContent = `Listo, jefe: ${x.n} en tu pedido. Total: ${pesos(total(pedido))}`; $('resumen').animate?.([{ scale: 1 }, { scale: 1.05 }, { scale: 1 }], { duration: QUIETO.matches ? 0 : 260, easing: 'ease-out' }) }
-const suGreca = (x) => { const b = BURGERS.find((b) => b.id === x.id); return b ? greca(conExtras(b.capas, x.sin, x.extras)) : tela(26, figura('sube', '#ffc23a') + figura('baja', '#e9a04a', 0, 14)) }
+const susPlumas = (x) => { const b = BURGERS.find((b) => b.id === x.id); return b ? suPenacho(conExtras(b.capas, x.sin, x.extras)) : penacho(['#e9a04a']) }
 // El penacho del pedido crece una pluma por platillo, hasta nueve.
 $('corona').innerHTML = penacho(Array(9).fill('#b8171e'), 0)
 const plumas = [...$('corona').children]
@@ -276,7 +278,7 @@ function pintarPedido() {
   medir()
   $('resumenTexto').textContent = `Ver pedido (${n})`
   $('resumenTotal').textContent = $('suma').textContent = pesos(total(pedido))
-  $('lineas').innerHTML = pedido.map((x, i) => `<li><i class="greca" style="background-image:${suGreca(x)}"></i><div><h3>${x.n}</h3>${detalle(x) ? `<p>${detalle(x)}</p>` : ''}</div><div class="cuenta"><button type="button" data-l="${i}" data-d="-1" aria-label="Quitar una ${x.n}">−</button><span>${x.cant}</span><button type="button" data-l="${i}" data-d="1" aria-label="Agregar otra ${x.n}">+</button></div><b>${pesos(precio(x) * x.cant)}</b></li>`).join('')
+  $('lineas').innerHTML = pedido.map((x, i) => `<li><svg class="penacho fijo" viewBox="-800 -850 1600 820" aria-hidden="true">${susPlumas(x)}</svg><div><h3>${x.n}</h3>${detalle(x) ? `<p>${detalle(x)}</p>` : ''}</div><div class="cuenta"><button type="button" data-l="${i}" data-d="-1" aria-label="Quitar una ${x.n}">−</button><span>${x.cant}</span><button type="button" data-l="${i}" data-d="1" aria-label="Agregar otra ${x.n}">+</button></div><b>${pesos(precio(x) * x.cant)}</b></li>`).join('')
   document.querySelectorAll('.mas').forEach((el) => {
     const k = pedido.reduce((s, x) => s + (x.id === el.dataset.id ? x.cant : 0), 0)
     if (k) el.dataset.n = k; else delete el.dataset.n
@@ -322,6 +324,7 @@ function cuadro(ahora) {
     }
   }
   barra.classList.toggle('solida', hero.getBoundingClientRect().bottom < 66)
+  if (barra.classList.contains('solida')) barra.classList.remove('portada')
   requestAnimationFrame(cuadro)
 }
 requestAnimationFrame(cuadro)

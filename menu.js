@@ -31,7 +31,7 @@ const ING = {
   'pan-abajo': { n: 'Base tostada', d: 'Sellada en la plancha para que aguante hasta la última mordida.', w: .98, r: .544, t: .35, b: .7, c: .95, fijo: 1, fondo: VINO },
 }
 
-// La greca de cada hamburguesa es su receta: una fila por capa, con la figura y el color de su ingrediente.
+// Figura y color de cada ingrediente: la figura va de fondo en el recorrido y el color, en su pluma.
 const FIGURAS = {
   sube: 'M0 12L12 0L24 12Z',
   baja: 'M0 0H24L12 12Z',
@@ -52,11 +52,12 @@ const HILO = {
 }
 const figura = (f, color, x = 0, y = 0) => `<path transform="translate(${x} ${y})" fill="${color}" fill-rule="evenodd" d="${FIGURAS[f]}"/>`
 const tela = (alto, dentro) => `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 ${alto}" width="24" height="${alto}">${dentro}</svg>`)}')`
-const greca = (capas) => tela(capas.length * 14 + 2, [...capas].reverse().map((c, i) => figura(...HILO[c], 0, i * 14 + 2)).join(''))
 
 // Penacho: una pluma por capa, con la punta del color de su ingrediente. Mide 1000 por cada ancho de pan y su centro es el de la hamburguesa.
 const pluma = (color) => `<path d="M0-210C-132-360-156-560 0-830C156-560 132-360 0-210Z" fill="${CREMA}"/><path d="M-105-538C-96-625-62-722 0-830C62-722 96-625 105-538L0-450Z" fill="${color}"/><path d="M0-230V-745M-62-440L0-370L62-440M-76-540L0-455L76-540M-68-640L0-565L68-640" fill="none" stroke="var(--c)" stroke-width="13"/>`
 const penacho = (colores, abanico = 22) => colores.map((c, i) => `<g class="pluma" style="--r:${(i - (colores.length - 1) / 2) * abanico}deg;--i:${Math.abs(i - (colores.length - 1) / 2)}">${pluma(c)}</g>`).join('')
+// El penacho de cada hamburguesa es su receta, de arriba hacia abajo.
+const suPenacho = (capas) => penacho([...capas].reverse().map((c) => HILO[c][1]), Math.min(28, 140 / (capas.length - 1)))
 
 // capas: de abajo hacia arriba · color: el de su ficha y su vista · Las de GRANDES ocupan cuatro lugares en el mosaico.
 const GRANDES = ['chief', 'smash']
@@ -143,4 +144,4 @@ function agregar(pedido, x) {
 const mensaje = (pedido) =>
   ['Pedido de prueba (propuesta de menú):', ...pedido.map((x) => `${x.cant} × ${x.n}${detalle(x) ? ` (${detalle(x)})` : ''}: ${pesos(precio(x) * x.cant)}`), `Total: ${pesos(total(pedido))}`].join('\n')
 
-if (typeof module !== 'undefined') module.exports = { HILO, FIGURAS, greca, contraste, tinta, ING, BURGERS, EXTRAS, acomodo, conExtras, precio, total, detalle, agregar, mensaje }
+if (typeof module !== 'undefined') module.exports = { HILO, FIGURAS, suPenacho, contraste, tinta, ING, BURGERS, EXTRAS, acomodo, conExtras, precio, total, detalle, agregar, mensaje }

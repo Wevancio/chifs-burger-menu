@@ -7,6 +7,6 @@ Al bajar, la hamburguesa se abre capa por capa. Cada hamburguesa del menú se pu
 - Platillos, recetas y precios: tomados de su menú en Rappi en diciembre de 2026.
 - Precios de los extras y fotos: de muestra.
 
-La greca de cada hamburguesa se dibuja sola con sus capas. Un ingrediente nuevo necesita su figura y su color en `HILO` (`menu.js`).
+El penacho de cada hamburguesa se dibuja solo, con una pluma por capa. Un ingrediente nuevo necesita su figura y su color en `HILO` (`menu.js`).
 
 Para verla, abre `index.html`. Los platillos y precios están en `menu.js`; después de cambiarlos, corre `node menu.test.js`.
