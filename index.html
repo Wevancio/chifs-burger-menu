@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Propuesta de menú digital para Chifs Burger</title>
-<meta name="claude:search" content="Propuesta de menú digital para una hamburguesería, no es su sitio oficial. Al bajar, una hamburguesa se abre capa por capa y muestra cada ingrediente. Se puede abrir cada hamburguesa del menú, quitar o agregar ingredientes y armar un pedido de prueba para WhatsApp. Fondo rojo y papel kraft con letras tipo cartel del oeste.">
+<meta name="claude:search" content="Propuesta de menú digital para una hamburguesería, no es su sitio oficial. Al bajar, una hamburguesa se abre capa por capa y muestra cada ingrediente. Se puede abrir cada hamburguesa del menú, quitar o agregar ingredientes y armar un pedido de prueba para WhatsApp. Colores planos y vivos, letras anchas y un mosaico de fichas.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#8e0f14">
+<meta name="theme-color" content="#df2018">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Propuesta de menú digital para Chifs Burger">
 <meta property="og:description" content="Baja y ábrela: cada hamburguesa se abre capa por capa. Es una propuesta, no el sitio oficial.">
@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/pan-arriba.webp">
-<link rel="preload" href="fonts/holtwood.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -43,19 +43,20 @@
       </div>
       <div class="pie" id="pieFinal" inert>
         <p id="finalTexto"></p>
-        <button class="boton" type="button" id="finalAgregar">Agregar al pedido</button>
+        <button class="boton claro" type="button" id="finalAgregar">Agregar al pedido</button>
       </div>
     </div>
   </section>
 
-  <div class="papel">
+  <div class="menu">
     <section id="hamburguesas" aria-labelledby="t1">
-      <div class="titulo"><h2 id="t1">Hamburguesas</h2><p>Toca cualquiera para abrirla, ver qué lleva y dejarla a tu gusto. Todas vienen con papas.</p></div>
-      <ul class="repisa" id="lista"></ul>
+      <div class="titulo"><h2 id="t1">Hamburguesas</h2><p>Toca una para abrirla y dejarla a tu gusto. Todas vienen con papas.</p></div>
+      <ul class="mosaico" id="lista"></ul>
     </section>
     <section id="acompanar" aria-labelledby="t2">
       <div class="titulo"><h2 id="t2">Para acompañar</h2></div>
-      <ul class="otros" id="otros"></ul>
+      <ul class="mosaico papas" id="conFoto"></ul>
+      <ul class="lista" id="sinFoto"></ul>
     </section>
     <footer>
       <div><h2>Dónde estamos</h2>

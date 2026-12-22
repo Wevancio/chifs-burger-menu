@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id)
 const pedido = [], barra = document.querySelector('.barra')
 
 /* ---------- Inicio: la hamburguesa que se abre al bajar ---------- */
-const estrella = BURGERS[0], hero = $('inicio'), escena = hero.querySelector('.escena')
+const estrella = BURGERS.find((b) => b.id === 'clasica'), hero = $('inicio'), escena = hero.querySelector('.escena')
 const N = estrella.capas.length, arribaAbajo = [...estrella.capas].reverse()
 const torre = new Torre($('torre'), estrella.capas, { base: 300, entrada: true })
 
@@ -23,9 +23,9 @@ function rotular(el, torre, x, y, medio, ancha) {
   })
 }
 
-// Hamburguesita que marca el avance del recorrido: color y alto de cada capa. Tocar una lleva a ese ingrediente.
-const MINI = { 'pan-arriba': ['#eaa860', 13], cebolla: ['#cf8bbd', 4], tomate: ['#ff7a5c', 6], lechuga: ['#93c44e', 5], queso: ['#ffc44d', 4], carne: ['#a9674a', 10], 'pan-abajo': ['#eaa860', 9] }
-$('mini').innerHTML = arribaAbajo.map((id) => `<button type="button" aria-label="${ING[id].n}" style="--c:${MINI[id][0]};--h:${MINI[id][1]}px"></button>`).join('')
+// Hamburguesita que marca el avance del recorrido, con el alto de cada capa. Tocar una lleva a ese ingrediente.
+const MINI = { 'pan-arriba': 13, cebolla: 4, tomate: 6, lechuga: 5, queso: 4, carne: 10, 'pan-abajo': 9 }
+$('mini').innerHTML = arribaAbajo.map((id) => `<button type="button" aria-label="${ING[id].n}" style="--h:${MINI[id]}px"></button>`).join('')
 const minis = [...$('mini').children]
 minis.forEach((el, k) => { el.onclick = () => scrollTo({ top: hero.offsetTop + (PASEO + (k + .5) / N * (CIERRA - PASEO)) * (hero.offsetHeight - H) }) })
 
@@ -42,7 +42,8 @@ function medir() {
   W = escena.clientWidth; H = escena.clientHeight
   const ancha = W >= 900
   torre.ancha = ancha
-  torre.Sc = Math.min(W * .76, H * .4, 470)
+  torre.Sc = Math.min(W * .78, H * .44, 560)
+  escena.style.setProperty('--sc', torre.Sc + 'px')
   torre.So = Math.min(ancha ? W * .3 : W * .52, (H - (ancha ? 130 : 150)) / acomodo(estrella.capas, .74).abierta.alto)
   torre.Sp = ancha ? Math.min(W * .4, H * .72) : Math.min(W * .84, H * .46)
   torre.tamano(Math.round(Math.max(torre.Sc, torre.Sp)))
@@ -79,7 +80,8 @@ function pasoHero(dt, t) {
     fichas.forEach((el, i) => el.classList.toggle('on', i === cual))
     minis.forEach((el, i) => el.setAttribute('aria-current', i === cual))
     $('mini').classList.toggle('va', cual < 0); $('mini').inert = cual < 0
-    escena.style.backgroundColor = cual < 0 ? '' : ING[arribaAbajo[cual]].fondo
+    const fondo = ING[arribaAbajo[Math.max(0, cual)]].fondo
+    escena.style.backgroundColor = fondo; escena.style.color = tinta(fondo); barra.style.setProperty('--t', tinta(fondo))
     paseoAntes = cual
   }
 
@@ -91,19 +93,22 @@ function pasoHero(dt, t) {
 }
 
 /* ---------- Menú: cada hamburguesa se arma con sus propias capas ---------- */
-$('lista').innerHTML = BURGERS.map((b, i) => `<li>
-  <button class="plato" type="button" data-i="${i}" tabindex="-1" aria-hidden="true"><span></span></button>
-  <div class="datos"><h3>${b.n}</h3><p>${b.d} ${unicos([...b.capas].reverse()).filter((c) => !ING[c].fijo).map((c, k) => k ? minus(ING[c].n) : ING[c].n).join(', ')}.</p>
-  <div class="compra"><b>${pesos(b.p)}</b><button class="liga" type="button" data-i="${i}" aria-label="Ábrela: ${b.n}, ver qué lleva">Ábrela</button><button class="boton chico" type="button" data-suma="${i}" aria-label="Agregar ${b.n}">Agregar</button></div></div></li>`).join('')
-$('otros').innerHTML = OTROS.map((o, i) => `<li${o.img ? `><img src="img/${o.img}.webp" alt="" loading="lazy">` : ' class="sinfoto">'}<div><h3>${o.n}</h3><p>${o.d}</p></div><b>${pesos(o.p)}</b><button class="boton chico" type="button" data-otro="${i}" aria-label="Agregar ${o.n}">Agregar</button></li>`).join('')
+const mas = (dato, i, x) => `<button class="mas" type="button" data-${dato}="${i}" data-id="${x.id}" data-nombre="${x.n}" aria-label="Agregar ${x.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`
+const lleva = (b) => unicos([...b.capas].reverse()).filter((c) => !ING[c].fijo).map((c, k) => k ? minus(ING[c].n) : ING[c].n).join(', ')
+$('lista').innerHTML = BURGERS.map((b, i) => `<li class="tarjeta${GRANDES.includes(b.id) ? ' grande' : ''}${b.id === GRANDES[1] ? ' derecha' : ''}" style="--c:${b.color};--t:${tinta(b.color)}">
+  <div class="plato"><span></span></div>
+  <div class="datos"><h3><button type="button" data-i="${i}">${b.n}</button></h3><p>${b.d}</p><p class="lleva">${lleva(b)}.</p><b>${pesos(b.p)}</b>${mas('suma', i, b)}</div></li>`).join('')
+const conFoto = (o, i) => `<li class="tarjeta"><div class="plato"><img src="img/${o.img}.webp" alt="" loading="lazy"></div><div class="datos"><h3>${o.n}</h3><p>${o.d}</p><b>${pesos(o.p)}</b>${mas('otro', i, o)}</div></li>`
+const sinFoto = (o, i) => `<li><div><h3>${o.n}</h3><p>${o.d}</p></div><b>${pesos(o.p)}</b>${mas('otro', i, o)}</li>`
+$('conFoto').innerHTML = OTROS.map((o, i) => o.img ? conFoto(o, i) : '').join('')
+$('sinFoto').innerHTML = OTROS.map((o, i) => o.img ? '' : sinFoto(o, i)).join('')
 
-const platos = [...document.querySelectorAll('.plato')].map((el, i) => {
-  const s = { el, t: new Torre(el.firstElementChild, BURGERS[i].capas, { base: 200 }), visible: false, encima: false }
-  s.t.capas.forEach((c) => { c.a = 1; c.y = acomodo(BURGERS[i].capas, .8).cerrada.y[c.i]; c.ap = ING[c.id].c })
-  el.onpointerenter = (e) => { s.encima = e.pointerType === 'mouse' }
-  el.onpointerleave = () => { s.encima = false }
+const platos = [...document.querySelectorAll('#lista .plato')].map((el, i) => {
+  const s = { el, t: new Torre(el.firstElementChild, BURGERS[i].capas, { base: 200 }), visible: false, encima: false }, li = el.parentElement
+  s.t.asentar(.62)
+  li.onpointerenter = (e) => { s.encima = e.pointerType === 'mouse' }
+  li.onpointerleave = () => { s.encima = false }
   // Con teclado, la hamburguesa se entreabre al llegar a su botón.
-  const li = el.parentElement
   li.addEventListener('focusin', (e) => { s.encima = e.target.matches(':focus-visible') })
   li.addEventListener('focusout', () => { s.encima = false })
   return s
@@ -118,10 +123,10 @@ function pasoPlato(s, dt, t) {
   // En el celular no hay cursor: se entreabre la que va pasando por el centro.
   if (tactil.matches && !QUIETO.matches) { const r = s.el.getBoundingClientRect(); asoma = Math.abs(r.top + r.height / 2 - innerHeight * .45) < r.height * .42 }
   s.t.tamano(Math.round(S)); s.t.abre = asoma ? .34 : 0; s.t.aire = .62
-  // El pan de abajo se queda fijo en la repisa; lo demás se levanta.
+  // El pan de abajo se queda fijo; lo demás se levanta.
   const { cerrada, abierta } = acomodo(s.t.ids, .62), g = ING[s.t.ids[0]]
   s.t.meta.S = S
-  s.t.meta.y = h / 2 + 4 - (g.w * g.r * g.c * S) / 2 + mez(cerrada.y[0], abierta.y[0], s.t.apertura(0)) * S
+  s.t.meta.y = h * .47 - 6 - (g.w * g.r * g.c * S) / 2 + mez(cerrada.y[0], abierta.y[0], s.t.apertura(0)) * S
   s.t.paso(dt, t)
 }
 
@@ -129,18 +134,42 @@ function pasoPlato(s, dt, t) {
 const vista = $('vista'), tablero = $('tablero')
 let v = null, vt = null
 
+// La ficha del menú y la vista comparten nombre: el navegador convierte una en la otra.
+const CRECE = !!document.startViewTransition && !QUIETO.matches
+document.documentElement.classList.toggle('crece', CRECE)
+function animar(cambio, luego = () => {}) {
+  if (!CRECE) { cambio(); return luego() }
+  const t = document.startViewTransition(cambio)
+  t.ready.catch(() => {})
+  t.finished.then(luego)
+}
+let origen = null
 function abrirVista(i) {
-  const b = BURGERS[i]
+  origen = $('lista').children[i]
+  origen.style.viewTransitionName = 'ficha'
+  animar(() => { origen.style.viewTransitionName = ''; tablero.style.viewTransitionName = 'ficha'; montarVista(BURGERS[i]) })
+}
+function cerrarVista(y) {
+  if (!vista.open) return
+  animar(() => {
+    tablero.style.viewTransitionName = ''; origen.style.viewTransitionName = 'ficha'
+    vista.close(); y?.()
+  }, () => { origen.style.viewTransitionName = '' })
+}
+
+function montarVista(b) {
+  vista.style.setProperty('--c', b.color); vista.style.setProperty('--t', tinta(b.color))
   v = { b, sin: [], extras: [], cant: 1, abre: 0 }
   $('vTorre').innerHTML = ''
   vista.showModal()
-  vt = new Torre($('vTorre'), b.capas, { base: 300, entrada: true, boton: elegir })
+  vt = new Torre($('vTorre'), b.capas, { base: 300, boton: elegir })
+  vt.asentar(.6)
   $('vNombre').textContent = b.n; $('vDesc').textContent = b.d
   vista.querySelector('.panel').scrollTop = 0
   girar(0)
   nombrar($('vNombres'), [...vt.ids].reverse())
   pintarVista()
-  setTimeout(() => { if (v?.b === b && !v.tocada) girar(1) }, QUIETO.matches ? 0 : 1350)
+  setTimeout(() => { if (v?.b === b && !v.tocada) girar(1) }, QUIETO.matches ? 0 : 600)
 }
 const girar = (o) => { v.abre = o; $('abrir').textContent = o > .5 ? 'Ciérrala' : 'Ábrela'; if (o < .5) elegir(null) }
 
@@ -180,10 +209,10 @@ $('mas').onclick = () => { v.cant = Math.min(20, v.cant + 1); pintarVista() }
 $('vAgregar').onclick = () => {
   const { b, sin, extras, cant } = v
   $('vAgregar').disabled = true
-  const listo = () => { $('vAgregar').disabled = false; vista.close(); sumar({ id: b.id, n: b.n, p: b.p, sin, extras, cant }) }
+  const listo = () => { $('vAgregar').disabled = false; cerrarVista(() => sumar({ id: b.id, n: b.n, p: b.p, sin, extras, cant })) }
   if (v.abre < .5 || QUIETO.matches) return listo()
   // Se cierra de golpe antes de irse al pedido.
-  girar(0); setTimeout(listo, 750)
+  girar(0); setTimeout(listo, 600)
 }
 
 // Arrastrar hacia arriba la abre y hacia abajo la cierra.
@@ -201,18 +230,18 @@ for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => {
 })
 
 function pasoVista(dt, t) {
-  const w = tablero.clientWidth, h = tablero.clientHeight, libre = h - 84
+  const w = tablero.clientWidth, h = tablero.clientHeight, libre = h - 84, ancha = w >= 700
   const { cerrada, abierta } = acomodo(vt.ids, .6)
-  const Sc = Math.min(w * .72, libre / cerrada.alto * .8, 430), So = Math.min(w * .66, libre / abierta.alto, 430)
+  const Sc = Math.min(w * .72, libre / cerrada.alto * .8, 430), So = Math.min(w * (ancha ? .36 : .46), libre / abierta.alto, 430)
   vt.tamano(Math.round(Math.max(Sc, So)))
   // En el celular se hace a un lado para que quepan los nombres.
-  const ancha = w >= 700
-  vt.meta.x = ancha ? 0 : -w * .2 * suave(v.abre)
+  vt.meta.x = ancha ? 0 : -w * .24 * suave(v.abre)
   vt.aire = .6; vt.abre = v.abre; vt.meta.S = mez(Sc, So, v.abre); vt.meta.y = -24
   vt.paso(dt, t)
   $('vNombres').classList.toggle('va', v.abre < .6)
   rotular($('vNombres'), vt, w / 2 + vt.cam.x, h / 2, So * .53, ancha)
 }
+vista.addEventListener('cancel', (e) => { e.preventDefault(); cerrarVista() })
 vista.addEventListener('close', () => { v = vt = null })
 
 /* ---------- Pedido ---------- */
@@ -223,6 +252,11 @@ function pintarPedido() {
   $('resumenTexto').textContent = `Ver pedido (${n})`
   $('resumenTotal').textContent = $('suma').textContent = pesos(total(pedido))
   $('lineas').innerHTML = pedido.map((x, i) => `<li><div><h3>${x.n}</h3>${detalle(x) ? `<p>${detalle(x)}</p>` : ''}</div><div class="cuenta"><button type="button" data-l="${i}" data-d="-1" aria-label="Quitar una ${x.n}">−</button><span>${x.cant}</span><button type="button" data-l="${i}" data-d="1" aria-label="Agregar otra ${x.n}">+</button></div><b>${pesos(precio(x) * x.cant)}</b></li>`).join('')
+  document.querySelectorAll('.mas').forEach((el) => {
+    const k = pedido.reduce((s, x) => s + (x.id === el.dataset.id ? x.cant : 0), 0)
+    if (k) el.dataset.n = k; else delete el.dataset.n
+    el.setAttribute('aria-label', `Agregar ${el.dataset.nombre}${k ? `, llevas ${k}` : ''}`)
+  })
   $('enviar').href = 'https://wa.me/?text=' + encodeURIComponent(mensaje(pedido))
   if (!n && $('pedido').open) $('pedido').close()
 }
@@ -241,7 +275,7 @@ document.addEventListener('click', (e) => {
   if (d.i) abrirVista(+d.i)
   if (d.suma) { const x = BURGERS[d.suma]; sumar({ id: x.id, n: x.n, p: x.p, sin: [], extras: [], cant: 1 }) }
   if (d.otro) { const x = OTROS[d.otro]; sumar({ id: x.id, n: x.n, p: x.p, cant: 1 }) }
-  if ('cerrar' in d) b.closest('dialog').close()
+  if ('cerrar' in d) b.closest('dialog') === vista ? cerrarVista() : $('pedido').close()
   if (e.target.matches('dialog.pedido')) e.target.close()
 })
 
@@ -261,7 +295,7 @@ function cuadro(ahora) {
       platos.forEach((s) => s.visible && pasoPlato(s, h, t))
     }
   }
-  barra.classList.toggle('papelito', hero.getBoundingClientRect().bottom < 90)
+  barra.classList.toggle('solida', hero.getBoundingClientRect().bottom < 66)
   requestAnimationFrame(cuadro)
 }
 requestAnimationFrame(cuadro)

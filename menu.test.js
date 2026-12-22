@@ -1,6 +1,6 @@
 // node menu.test.js
 const a = require('node:assert')
-const { ING, BURGERS, acomodo, conExtras, total, agregar, mensaje } = require('./menu.js')
+const { contraste, tinta, ING, BURGERS, acomodo, conExtras, total, agregar, mensaje } = require('./menu.js')
 
 for (const b of BURGERS) {
   a(b.capas.every((c) => ING[c]), b.n)
@@ -8,7 +8,8 @@ for (const b of BURGERS) {
   a(abierta.alto > cerrada.alto * 1.5, 'abierta ocupa más que cerrada')
   for (const { y } of [cerrada, abierta]) a(y.every((v, i) => !i || v > y[i - 1]), `${b.n}: las capas van en orden`)
 }
-const capas = BURGERS[0].capas
+const capas = BURGERS.find((b) => b.id === 'clasica').capas
+for (const f of [...BURGERS.map((b) => b.color), ...capas.map((c) => ING[c].fondo)]) a(contraste(tinta(f), f) >= 4.5, `${f}: el texto se lee`)
 a.deepEqual(conExtras(capas, ['cebolla'], ['jalapeno']), ['pan-abajo', 'carne', 'queso', 'jalapeno', 'lechuga', 'tomate', 'pan-arriba'])
 a.equal(conExtras(capas, ['carne', 'queso'], ['tocino'])[1], 'tocino')
 a.equal(conExtras(BURGERS.find((b) => b.id === 'cheese').capas, [], ['jalapeno'])[3], 'jalapeno')

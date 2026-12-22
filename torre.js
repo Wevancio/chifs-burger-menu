@@ -47,6 +47,12 @@ class Torre {
     return c
   }
 
+  // Coloca las capas ya cerradas, sin caída.
+  asentar(aire) {
+    const { y } = acomodo(this.ids, aire).cerrada
+    this.capas.forEach((c) => { c.a = 1; c.y = y[c.i]; c.ap = ING[c.id].c })
+  }
+
   medir(c) { c.el.style.width = this.base * ING[c.id].w + 'px' }
   tamano(base) { if (base !== this.base) { this.base = base; this.capas.forEach((c) => this.medir(c)) } }
 
@@ -79,7 +85,7 @@ class Torre {
         resorte(c, 'rot', o * (c.i % 2 ? 1.6 : -1.6), dt, 80, 12)
         const cerca = this.foco === null ? 1 : lim(1.35 - Math.abs(this.foco - c.i))
         const sel = this.elegida ? (this.elegida === c.id ? 1 : .32) : 1
-        resorte(c, 'a', Math.min(sel, mez(this.foco === null || Math.abs(this.foco - c.i) < 1.5 ? .25 : .04, 1, cerca)), dt, 120, 22)
+        resorte(c, 'a', Math.min(sel, mez(this.foco === null || Math.abs(this.foco - c.i) < 1.5 ? .12 : .03, 1, cerca)), dt, 120, 22)
         resorte(c, 'k', this.elegida === c.id ? 1.07 : 1, dt, 200, 18)
         c.o = o; error = Math.max(error, Math.abs(c.y - cerrada.y[c.i]))
       }
