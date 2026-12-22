@@ -241,7 +241,7 @@ function cuadro(ahora) {
       platos.forEach((s) => s.visible && pasoPlato(s, h, t))
     }
   }
-  barra.classList.toggle('papelito', hero.getBoundingClientRect().bottom < 118)
+  barra.classList.toggle('papelito', hero.getBoundingClientRect().bottom < 90)
   requestAnimationFrame(cuadro)
 }
 requestAnimationFrame(cuadro)

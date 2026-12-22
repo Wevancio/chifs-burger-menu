@@ -7,7 +7,7 @@
   --greca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='34'%3E%3Cpath fill='%23420508' d='M0 0h22v34H0z'/%3E%3Cpath fill='%23dfb988' d='M2 5h18l-9 11zM2 29h18l-9-11zM0 10l5 7-5 7zM22 10l-5 7 5 7z'/%3E%3C/svg%3E");
 }
 * { box-sizing: border-box; margin: 0; min-width: 0 }
-html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 128px; -webkit-text-size-adjust: 100% }
+html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 100px; -webkit-text-size-adjust: 100% }
 body { font: 500 1.0625rem/1.45 var(--texto); color: var(--tinta); background: var(--rojo); overflow-x: clip }
 body:has(dialog[open]) { overflow: hidden }
 img { display: block }
@@ -25,8 +25,7 @@ h1, h2, h3 { font-family: var(--cartel); font-weight: 400; line-height: 1.08; te
 @media (hover: hover) { .boton:hover { background: #ffc044 } .boton.claro:hover { background: #fff } }
 
 /* Barra */
-.aviso { position: fixed; inset: 0 0 auto; z-index: 21; height: 28px; padding: 0 12px; display: grid; place-items: center; background: var(--crema); color: var(--tinta); font-size: .9rem; font-weight: 700; line-height: 1; white-space: nowrap }
-.barra { position: fixed; inset: 28px 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px clamp(16px, 4vw, 48px); color: var(--crema); pointer-events: none }
+.barra { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px clamp(16px, 4vw, 48px); color: var(--crema); pointer-events: none }
 .barra a { pointer-events: auto; color: inherit; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center }
 .marca { font-family: var(--cartel); font-size: 1.05rem }
 .barra nav { display: flex; gap: 28px; font-weight: 700 }
