@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Propuesta de menú digital para Chifs Burger</title>
-<meta name="claude:search" content="Propuesta de menú digital para una hamburguesería, no es su sitio oficial. Al bajar, una hamburguesa se abre capa por capa y muestra cada ingrediente. Se puede abrir cada hamburguesa del menú, quitar o agregar ingredientes y armar un pedido de prueba para WhatsApp. Colores planos y vivos, letras anchas y un mosaico de fichas.">
+<meta name="claude:search" content="Propuesta de menú digital para una hamburguesería, no es su sitio oficial. Al bajar, una hamburguesa se abre capa por capa y muestra cada ingrediente. Se puede abrir cada hamburguesa del menú, quitar o agregar ingredientes y armar un pedido de prueba para WhatsApp. La portada es una hamburguesa con penacho y lentes oscuros, y cada hamburguesa tiene una greca tejida con sus ingredientes. Vino, crema y negro.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#df2018">
+<meta name="theme-color" content="#7d1013">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Propuesta de menú digital para Chifs Burger">
 <meta property="og:description" content="Baja y ábrela: cada hamburguesa se abre capa por capa. Es una propuesta, no el sitio oficial.">
@@ -15,8 +15,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/pan-arriba.webp">
-<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="img/pluma.svg">
+<link rel="preload" href="fonts/biorhyme.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -31,14 +31,16 @@
 <main>
   <section class="hero" id="inicio" aria-label="La Clásica por dentro">
     <div class="escena">
+      <div class="telar" id="telar" aria-hidden="true"></div>
       <div class="piezas" id="piezas" aria-hidden="true"></div>
-      <h1 class="cartel"><span id="cartel1">Chifs</span> <span id="cartel2">Burger</span></h1>
+      <svg class="penacho cerrado" id="penacho" aria-hidden="true"></svg>
+      <h1 class="cartel" id="cartel"><span id="cartel1">Chifs</span> <span id="cartel2">Burger</span></h1>
       <div id="torre" aria-hidden="true"></div>
       <div class="rotulos" id="rotulos" aria-hidden="true"></div>
       <div class="ficha" id="ficha"></div>
       <nav class="mini va" id="mini" aria-label="Ingredientes de la Clásica" inert></nav>
       <div class="pie" id="pieInicio">
-        <p>Anatomía de un antojo: baja y ábrela</p>
+        <p>Come como jefe: baja y ábrela</p>
         <a class="boton claro" href="#hamburguesas">Ver el menú</a>
       </div>
       <div class="pie" id="pieFinal" inert>
@@ -50,7 +52,7 @@
 
   <div class="menu">
     <section id="hamburguesas" aria-labelledby="t1">
-      <div class="titulo"><h2 id="t1">Hamburguesas</h2><p>Toca una para abrirla y dejarla a tu gusto. Todas vienen con papas.</p></div>
+      <div class="titulo"><h2 id="t1">Hamburguesas</h2><p>Aquí el hambre manda: toca una, ábrela y déjala a tu gusto. Todas vienen con papas.</p></div>
       <ul class="mosaico" id="lista"></ul>
     </section>
     <section id="acompanar" aria-labelledby="t2">
@@ -76,6 +78,7 @@
   <div class="panel">
     <button class="cerrar" type="button" data-cerrar aria-label="Volver al menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <h2 id="vNombre"></h2><p id="vDesc"></p>
+    <figure class="receta"><div class="greca" id="vGreca"></div><figcaption>Su greca es su receta: una fila por capa.</figcaption></figure>
     <fieldset><legend>Lleva</legend><div class="fichas" id="vLleva"></div></fieldset>
     <fieldset><legend>Ponle más (precios de muestra)</legend><div class="fichas" id="vExtras"></div></fieldset>
     <div class="accion"><div class="cuenta"><button type="button" id="menos" aria-label="Una menos">−</button><output id="cant">1</output><button type="button" id="mas" aria-label="Una más">+</button></div>
@@ -85,7 +88,8 @@
 
 <dialog class="pedido" id="pedido" aria-labelledby="t3">
   <button class="cerrar" type="button" data-cerrar aria-label="Cerrar pedido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-  <h2 id="t3">Tu pedido</h2>
+  <svg class="penacho" id="corona" viewBox="-800 -850 1600 660" aria-hidden="true"></svg>
+  <h2 id="t3">Tu pedido, jefe</h2>
   <ul id="lineas"></ul>
   <p class="suma"><span>Total</span><b id="suma"></b></p>
   <a class="boton" id="enviar" target="_blank" rel="noopener">Enviar por WhatsApp</a>

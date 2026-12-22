@@ -13,6 +13,13 @@ $('finalTexto').textContent = `${estrella.n}, ${pesos(estrella.p)}`
 $('finalAgregar').onclick = () => sumar({ id: estrella.id, n: estrella.n, p: estrella.p, sin: [], extras: [], cant: 1 })
 const fichas = [...$('ficha').children]
 
+// El Jefe: la hamburguesa cerrada lleva penacho y lentes. Al abrirse se los quita.
+const jefe = $('penacho'), tapa = torre.capas.at(-1).el
+jefe.innerHTML = penacho(arribaAbajo.map((id) => HILO[id][1]))
+tapa.insertAdjacentHTML('beforeend', '<svg class="lentes" viewBox="0 0 200 74" aria-hidden="true"><path d="M4 8H196V22L188 26C186 54 172 68 146 68C122 68 110 52 107 32C104 27 96 27 93 32C90 52 78 68 54 68C28 68 14 54 12 26L4 22Z" fill="#1c1512" stroke="#f3dfb6" stroke-width="5" stroke-linejoin="round"/><path d="M30 24L50 24L34 50ZM126 24L146 24L130 50Z" fill="#f3dfb6"/></svg>')
+let vestido = false
+setTimeout(() => { vestido = true }, QUIETO.matches ? 0 : 1350)
+
 // Cada nombre con su línea va pegado a su capa. En pantallas anchas se alternan los lados.
 function rotular(el, torre, x, y, medio, ancha) {
   torre.capas.filter((c) => !c.fuera).forEach((c) => {
@@ -23,9 +30,8 @@ function rotular(el, torre, x, y, medio, ancha) {
   })
 }
 
-// Hamburguesita que marca el avance del recorrido, con el alto de cada capa. Tocar una lleva a ese ingrediente.
-const MINI = { 'pan-arriba': 13, cebolla: 4, tomate: 6, lechuga: 5, queso: 4, carne: 10, 'pan-abajo': 9 }
-$('mini').innerHTML = arribaAbajo.map((id) => `<button type="button" aria-label="${ING[id].n}" style="--h:${MINI[id]}px"></button>`).join('')
+// Las mismas plumas marcan el avance del recorrido. Tocar una lleva a ese ingrediente.
+$('mini').innerHTML = arribaAbajo.map((id, k) => `<button type="button" aria-label="${ING[id].n}" style="--r:${(k - (N - 1) / 2) * 7}deg"><svg viewBox="-830 -160 640 320" aria-hidden="true"><g transform="rotate(-90)">${pluma(HILO[id][1])}</g></svg></button>`).join('')
 const minis = [...$('mini').children]
 minis.forEach((el, k) => { el.onclick = () => scrollTo({ top: hero.offsetTop + (PASEO + (k + .5) / N * (CIERRA - PASEO)) * (hero.offsetHeight - H) }) })
 
@@ -42,8 +48,10 @@ function medir() {
   W = escena.clientWidth; H = escena.clientHeight
   const ancha = W >= 900
   torre.ancha = ancha
-  torre.Sc = Math.min(W * .78, H * .44, 560)
-  escena.style.setProperty('--sc', torre.Sc + 'px')
+  // El Jefe se para sobre el nombre y su penacho llega hasta la barra.
+  const letrero = $('cartel').offsetTop, { alto } = acomodo(estrella.capas, .74).cerrada
+  torre.Sc = Math.min(W * .74, (letrero - 58) / (.83 + alto * .42), 620)
+  torre.Yc = letrero + torre.Sc * alto * .08 - torre.Sc * alto / 2 - H / 2
   torre.So = Math.min(ancha ? W * .3 : W * .52, (H - (ancha ? 130 : 150)) / acomodo(estrella.capas, .74).abierta.alto)
   torre.Sp = ancha ? Math.min(W * .4, H * .72) : Math.min(W * .84, H * .46)
   torre.tamano(Math.round(Math.max(torre.Sc, torre.Sp)))
@@ -60,13 +68,16 @@ function pasoHero(dt, t) {
   torre.foco = paseo ? N - 1 - lim(f, 0, N - 1) : null
   const m = torre.meta
   if (paseo) { m.S = Sp; m.x = ancha ? W * .18 : 0; m.y = ancha ? 0 : -H * .13 }
-  else { m.S = mez(Sc, So, suave(lim(o * 1.8))); m.x = ancha ? 0 : -W * .2 * suave(o); m.y = mez(-H * .035, H * .025, o) }
+  else { m.S = mez(Sc, So, suave(lim(o * 1.8))); m.x = ancha ? 0 : -W * .2 * suave(o); m.y = mez(torre.Yc, H * .025, o) }
   torre.paso(dt, t)
 
-  // El cartel lo empujan la tapa y la base.
+  // El nombre se va hacia abajo cuando la hamburguesa se abre.
   const e = o ? suave(lim(p / (ABRE * .8))) : 0, sale = paseo || o ? Math.max(e, paseo ? 1 : 0) : 0
-  $('cartel1').style.translate = `0 ${-sale * H * .75}px`
-  $('cartel2').style.translate = `0 ${sale * H * .75}px`
+  $('cartel').style.translate = `0 ${sale * H * .6}px`
+  const puesto = vestido && !paseo && p < (p > .5 ? 2 : .02) && o < .1
+  jefe.classList.toggle('cerrado', !puesto); tapa.classList.toggle('puestos', puesto)
+  const { cam } = torre
+  jefe.style.transform = `translate(${W / 2 + cam.x}px,${H / 2 + cam.y}px) scale(${cam.S / 1000})`
   $('pieInicio').classList.toggle('va', p > .025); $('pieInicio').inert = p > .025
   $('pieFinal').classList.toggle('va', p < FIN); $('pieFinal').inert = p < FIN
 
@@ -82,8 +93,14 @@ function pasoHero(dt, t) {
     $('mini').classList.toggle('va', cual < 0); $('mini').inert = cual < 0
     const fondo = ING[arribaAbajo[Math.max(0, cual)]].fondo
     escena.style.backgroundColor = fondo; escena.style.color = tinta(fondo); barra.style.setProperty('--t', tinta(fondo))
+    escena.style.setProperty('--c', fondo)
+    // De fondo, la figura de ese ingrediente en grande.
+    if (cual >= 0) $('telar').style.backgroundImage = tela(12, figura(HILO[arribaAbajo[cual]][0], tinta(fondo)))
+    $('telar').classList.toggle('va', cual < 0)
     paseoAntes = cual
   }
+
+  $('telar').style.transform = `translateX(${-p * 60}%)`
 
   piezas.forEach((el, i) => {
     const [, , y, z] = PIEZAS[i]
@@ -96,7 +113,7 @@ function pasoHero(dt, t) {
 const mas = (dato, i, x) => `<button class="mas" type="button" data-${dato}="${i}" data-id="${x.id}" data-nombre="${x.n}" aria-label="Agregar ${x.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`
 const lleva = (b) => unicos([...b.capas].reverse()).filter((c) => !ING[c].fijo).map((c, k) => k ? minus(ING[c].n) : ING[c].n).join(', ')
 $('lista').innerHTML = BURGERS.map((b, i) => `<li class="tarjeta${GRANDES.includes(b.id) ? ' grande' : ''}${b.id === GRANDES[1] ? ' derecha' : ''}" style="--c:${b.color};--t:${tinta(b.color)}">
-  <div class="plato"><span></span></div>
+  <div class="plato"><i class="greca" style="background-image:${greca(b.capas)}"></i>${b.id === 'chief' ? `<svg class="penacho" aria-hidden="true">${penacho([...b.capas, ...b.capas.slice(1, 3)].map((c) => HILO[c][1]))}</svg>` : ''}<span></span></div>
   <div class="datos"><h3><button type="button" data-i="${i}">${b.n}</button></h3><p>${b.d}</p><p class="lleva">${lleva(b)}.</p><b>${pesos(b.p)}</b>${mas('suma', i, b)}</div></li>`).join('')
 const conFoto = (o, i) => `<li class="tarjeta"><div class="plato"><img src="img/${o.img}.webp" alt="" loading="lazy"></div><div class="datos"><h3>${o.n}</h3><p>${o.d}</p><b>${pesos(o.p)}</b>${mas('otro', i, o)}</div></li>`
 const sinFoto = (o, i) => `<li><div><h3>${o.n}</h3><p>${o.d}</p></div><b>${pesos(o.p)}</b>${mas('otro', i, o)}</li>`
@@ -104,7 +121,7 @@ $('conFoto').innerHTML = OTROS.map((o, i) => o.img ? conFoto(o, i) : '').join(''
 $('sinFoto').innerHTML = OTROS.map((o, i) => o.img ? '' : sinFoto(o, i)).join('')
 
 const platos = [...document.querySelectorAll('#lista .plato')].map((el, i) => {
-  const s = { el, t: new Torre(el.firstElementChild, BURGERS[i].capas, { base: 200 }), visible: false, encima: false }, li = el.parentElement
+  const s = { el, t: new Torre(el.querySelector('span'), BURGERS[i].capas, { base: 200 }), visible: false, encima: false }, li = el.parentElement
   s.t.asentar(.62)
   li.onpointerenter = (e) => { s.encima = e.pointerType === 'mouse' }
   li.onpointerleave = () => { s.encima = false }
@@ -118,7 +135,7 @@ platos.forEach((s) => mirar.observe(s.el))
 const tactil = matchMedia('(hover: none)')
 
 function pasoPlato(s, dt, t) {
-  const { clientWidth: w, clientHeight: h } = s.el.firstElementChild, S = Math.min(w * .74, h * .72)
+  const jefa = s.el.querySelector('.penacho'), { clientWidth: w, clientHeight: h } = s.el, S = jefa ? Math.min(w * .62, h * .6) : Math.min(w * .74, h * .72)
   let asoma = s.encima
   // En el celular no hay cursor: se entreabre la que va pasando por el centro.
   if (tactil.matches && !QUIETO.matches) { const r = s.el.getBoundingClientRect(); asoma = Math.abs(r.top + r.height / 2 - innerHeight * .45) < r.height * .42 }
@@ -126,8 +143,9 @@ function pasoPlato(s, dt, t) {
   // El pan de abajo se queda fijo; lo demás se levanta.
   const { cerrada, abierta } = acomodo(s.t.ids, .62), g = ING[s.t.ids[0]]
   s.t.meta.S = S
-  s.t.meta.y = h * .47 - 6 - (g.w * g.r * g.c * S) / 2 + mez(cerrada.y[0], abierta.y[0], s.t.apertura(0)) * S
+  s.t.meta.y = h * .5 - 14 - (g.w * g.r * g.c * S) / 2 + mez(cerrada.y[0], abierta.y[0], s.t.apertura(0)) * S
   s.t.paso(dt, t)
+  if (jefa) jefa.style.transform = `translate(${w / 2}px,${h / 2 + (s.t.capas.at(-1).sy || 0) + cerrada.y.at(-1) * S}px) scale(${S / 1000})`
 }
 
 /* ---------- Vista de una hamburguesa: abrirla, quitarle y ponerle ---------- */
@@ -187,6 +205,7 @@ function pintarVista() {
   $('vLleva').innerHTML = unicos([...b.capas].reverse()).filter((c) => !ING[c].fijo).map((c) => ficha(c, !sin.includes(c))).join('')
   $('vExtras').innerHTML = Object.keys(EXTRAS).map((c) => ficha(c, extras.includes(c), 1)).join('')
   if (foco && donde) $(donde).querySelector(`[data-ing="${foco}"]`)?.focus()
+  $('vGreca').style.backgroundImage = greca(conExtras(b.capas, sin, extras))
   $('cant').textContent = v.cant
   $('vAgregar').textContent = `Agregar ${pesos((b.p + extras.reduce((s, e) => s + EXTRAS[e], 0)) * v.cant)}`
 }
@@ -245,13 +264,19 @@ vista.addEventListener('cancel', (e) => { e.preventDefault(); cerrarVista() })
 vista.addEventListener('close', () => { v = vt = null })
 
 /* ---------- Pedido ---------- */
-function sumar(x) { agregar(pedido, x); pintarPedido(); $('avisa').textContent = `${x.n} en tu pedido. Total: ${pesos(total(pedido))}`; $('resumen').animate?.([{ scale: 1 }, { scale: 1.05 }, { scale: 1 }], { duration: QUIETO.matches ? 0 : 260, easing: 'ease-out' }) }
+function sumar(x) { agregar(pedido, x); pintarPedido(); $('avisa').textContent = `Listo, jefe: ${x.n} en tu pedido. Total: ${pesos(total(pedido))}`; $('resumen').animate?.([{ scale: 1 }, { scale: 1.05 }, { scale: 1 }], { duration: QUIETO.matches ? 0 : 260, easing: 'ease-out' }) }
+const suGreca = (x) => { const b = BURGERS.find((b) => b.id === x.id); return b ? greca(conExtras(b.capas, x.sin, x.extras)) : tela(26, figura('sube', '#ffc23a') + figura('baja', '#e9a04a', 0, 14)) }
+// El penacho del pedido crece una pluma por platillo, hasta nueve.
+$('corona').innerHTML = penacho(Array(9).fill('#b8171e'), 0)
+const plumas = [...$('corona').children]
 function pintarPedido() {
-  const n = pedido.reduce((s, x) => s + x.cant, 0)
+  const n = pedido.reduce((s, x) => s + x.cant, 0), k = Math.min(n, 9)
+  plumas.forEach((el, i) => { el.classList.toggle('on', i < k); el.style.setProperty('--r', `${(i - (k - 1) / 2) * Math.min(20, 150 / k)}deg`) })
   $('resumen').hidden = !n
+  medir()
   $('resumenTexto').textContent = `Ver pedido (${n})`
   $('resumenTotal').textContent = $('suma').textContent = pesos(total(pedido))
-  $('lineas').innerHTML = pedido.map((x, i) => `<li><div><h3>${x.n}</h3>${detalle(x) ? `<p>${detalle(x)}</p>` : ''}</div><div class="cuenta"><button type="button" data-l="${i}" data-d="-1" aria-label="Quitar una ${x.n}">−</button><span>${x.cant}</span><button type="button" data-l="${i}" data-d="1" aria-label="Agregar otra ${x.n}">+</button></div><b>${pesos(precio(x) * x.cant)}</b></li>`).join('')
+  $('lineas').innerHTML = pedido.map((x, i) => `<li><i class="greca" style="background-image:${suGreca(x)}"></i><div><h3>${x.n}</h3>${detalle(x) ? `<p>${detalle(x)}</p>` : ''}</div><div class="cuenta"><button type="button" data-l="${i}" data-d="-1" aria-label="Quitar una ${x.n}">−</button><span>${x.cant}</span><button type="button" data-l="${i}" data-d="1" aria-label="Agregar otra ${x.n}">+</button></div><b>${pesos(precio(x) * x.cant)}</b></li>`).join('')
   document.querySelectorAll('.mas').forEach((el) => {
     const k = pedido.reduce((s, x) => s + (x.id === el.dataset.id ? x.cant : 0), 0)
     if (k) el.dataset.n = k; else delete el.dataset.n
@@ -282,6 +307,7 @@ document.addEventListener('click', (e) => {
 /* ---------- Un solo reloj para todo ---------- */
 medir()
 addEventListener('resize', medir)
+document.fonts.ready.then(medir)
 let antes = performance.now()
 function cuadro(ahora) {
   // Pasos cortos: con cuadros lentos el resorte no se dispara.

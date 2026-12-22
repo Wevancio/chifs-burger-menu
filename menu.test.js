@@ -1,6 +1,6 @@
 // node menu.test.js
 const a = require('node:assert')
-const { contraste, tinta, ING, BURGERS, acomodo, conExtras, total, agregar, mensaje } = require('./menu.js')
+const { HILO, FIGURAS, greca, contraste, tinta, ING, BURGERS, acomodo, conExtras, total, agregar, mensaje } = require('./menu.js')
 
 for (const b of BURGERS) {
   a(b.capas.every((c) => ING[c]), b.n)
@@ -13,6 +13,9 @@ for (const f of [...BURGERS.map((b) => b.color), ...capas.map((c) => ING[c].fond
 a.deepEqual(conExtras(capas, ['cebolla'], ['jalapeno']), ['pan-abajo', 'carne', 'queso', 'jalapeno', 'lechuga', 'tomate', 'pan-arriba'])
 a.equal(conExtras(capas, ['carne', 'queso'], ['tocino'])[1], 'tocino')
 a.equal(conExtras(BURGERS.find((b) => b.id === 'cheese').capas, [], ['jalapeno'])[3], 'jalapeno')
+
+for (const id in ING) a(FIGURAS[HILO[id]?.[0]], `${id} tiene figura en la greca`)
+a.equal(greca(capas).split('fill-rule').length - 1, capas.length, 'una fila por capa')
 
 const p = []
 agregar(p, { id: 'x', n: 'X', p: 100, sin: ['tomate'], extras: ['queso'], cant: 1 })
